@@ -25,7 +25,7 @@
     consultation: { libelle: "Consultation", page: "https://lab17bis.github.io/grist-consultation/v1/index.html" },
     reunion: { libelle: "Réunions", page: "https://lab17bis.github.io/grist-reunion/v1/public.html" },
     management: { libelle: "Management visuel", page: "https://lab17bis.github.io/grist-management/v1/index.html" },
-    projets: { libelle: "Suivi de projets", page: "https://lab17bis.github.io/grist-projet/v1/suivi-projets/index.html" }
+    projets: { libelle: "Suivi de projets", page: "https://lab17bis.github.io/grist-projet/v1/index.html" }
   };
 
   var GP = window.GristPublic;
