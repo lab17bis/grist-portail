@@ -48,12 +48,20 @@ with sync_playwright() as p:
     # Le portail affiché dans la vue reprend la configuration
     onglet(f, 'Aperçu').click()
     src = f.locator('iframe.po-cadre-vue').get_attribute('src')
-    verifier('vue : le portail est affiché en mode intégré avec la configuration', 'integre=1' in src and '?c=' in src)
+    verifier('vue : le portail est affiché en mode intégré, configuration par message (adresse courte)', 'integre=1' in src and 'recevoir=1' in src and '?c=' not in src and len(src) < 200)
     cadre = f.frame_locator('iframe.po-cadre-vue')
     cadre.locator('nav.po-menu').wait_for()
     verifier('vue : menu Bienvenue, Vote, Consultation', cadre.locator('nav.po-menu a').all_inner_texts() == ['Bienvenue', 'Vote', 'Consultation'])
+    # Logo lourd (image chargée) : l'adresse de l'aperçu reste courte et le portail s'affiche
+    onglet(f, 'En-tête et pied').click()
+    f.locator('#pe1-logo-u').fill('data:image/png;base64,' + 'A' * 150000)
+    onglet(f, 'Aperçu').click(); pg.wait_for_timeout(800)
+    src2 = f.locator('iframe.po-cadre-vue').get_attribute('src')
+    verifier('vue : logo de 150 ko, adresse de l\'aperçu toujours courte', len(src2) < 200)
+    verifier('vue : le portail s\'affiche avec ce logo', f.frame_locator('iframe.po-cadre-vue').locator('nav.po-menu a').count() == 3)
     # Publication : lien du portail construit
     onglet(f, 'Publication').click()
+    verifier('publication : lien du document repris de Grist quand rien n\'est saisi', 'doc-test' in f.locator('input.cl-code').first.input_value())
     f.locator('input.cl-code').first.fill('https://grist.numerique.gouv.fr/o/lab17bis/doc/ABC123')
     pg.wait_for_timeout(300)
     corps = f.locator('body').inner_text()

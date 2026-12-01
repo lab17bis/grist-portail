@@ -27,7 +27,6 @@
   var brouillon = null;      // { page, accueil, publication, pages: [...] }
   var configLab = null;
   var existe = false;
-  var cadreSrc = "";
 
   function esc(t) {
     return String(t === null || t === undefined ? "" : t).replace(/[&<>"']/g, function (c) {
@@ -90,23 +89,27 @@
     });
     return c;
   }
-  function adressePortail(integre) {
+  function adresseApercu() {
     var base = new URL("index.html", location.href);
-    var q = new URLSearchParams();
-    q.set("c", GP.encoder(configurationPortail(brouillon)));
-    if (integre) { q.set("integre", "1"); }
-    return base.origin + base.pathname + "?" + q.toString();
+    return base.origin + base.pathname + "?integre=1&recevoir=1";
   }
 
   // ---------------------------------------------------------------------------
   // Vue : le portail tel qu'il s'affiche (configuration en cours)
   // ---------------------------------------------------------------------------
 
+  // La configuration passe par message et non par l'adresse : avec un logo ou beaucoup de pages, l'adresse serait refusée (« URL trop long »).
+  function envoyerConfig() {
+    var f = app.querySelector("iframe");
+    if (f && f.contentWindow && brouillon) { f.contentWindow.postMessage({ type: "lab-portail-config", config: configurationPortail(brouillon) }, "*"); }
+  }
+  window.addEventListener("message", function (e) {
+    var f = app.querySelector("iframe");
+    if (f && e.source === f.contentWindow && e.data && e.data.type === "lab-portail-pret") { envoyerConfig(); }
+  });
   function dessinerVue() {
-    var src = adressePortail(true);
-    if (src === cadreSrc && app.querySelector("iframe")) { return; }
-    cadreSrc = src;
-    app.innerHTML = "<iframe class=\"po-cadre-vue\" title=\"Portail\" src=\"" + esc(src) + "\" sandbox=\"allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads\"></iframe>";
+    if (app.querySelector("iframe")) { envoyerConfig(); ajusterVue(); return; }
+    app.innerHTML = "<iframe class=\"po-cadre-vue\" title=\"Portail\" src=\"" + esc(adresseApercu()) + "\" sandbox=\"allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads\"></iframe>";
     ajusterVue();
   }
   function ajusterVue() {
@@ -156,7 +159,8 @@
 
   function ongletPages(zone) {
     var b = brouillon;
-    var h = "<div class=\"cl-panneau\"><p class=\"fr-text--sm\">Réservé aux personnes qui gèrent le document. Chaque page du portail affiche la page publique d'un outil. " +
+    var h = "<div class=\"cl-panneau\"><p class=\"fr-text--sm\"><strong>Réglez ici les pages du portail</strong>, puis cliquez sur <strong>Enregistrer</strong> (en haut à droite) : rien n'est conservé sans cela. L'onglet Aperçu montre le résultat, l'onglet Publication donne l'adresse à diffuser.</p>" +
+      "<p class=\"fr-text--sm\">Réservé aux personnes qui gèrent le document. Chaque page du portail affiche la page publique d'un outil. " +
       "Le menu n'apparaît que s'il y a au moins deux pages. Pour une consultation publique : une page pour la consultation, une page pour le vote (le questionnaire branché sur la table des votes).</p>" +
       "<h2 class=\"fr-h5\">Page d'accueil</h2><p class=\"fr-text--sm\">Facultative : laissez vide pour ouvrir directement sur la première page.</p>" +
       champ("ac-titre", "Titre", b.accueil.titre, { attrs: "data-ac=\"titre\"" }) +
@@ -231,8 +235,24 @@
   // Écran principal et installation
   // ---------------------------------------------------------------------------
 
-  function monter() {
+  // Adresse du document, donnée par Grist : sert à proposer le lien de publication sans que la personne le saisisse.
+  function adresseDocument() {
+    try { return grist.docApi.getAccessToken({ readOnly: true }).then(function (t) { return (t && t.baseUrl) || ""; }, function () { return ""; }); }
+    catch (e) { return Promise.resolve(""); }
+  }
+  // Le document est-il lisible sans compte ? (requis pour la page publique du portail)
+  function verifierPublic(lien) {
+    var cible = GP && GP.analyserLien(lien);
+    if (!cible) { return Promise.resolve({ ok: false, texte: "Adresse du document non reconnue." }); }
+    return fetch(cible.base + "/tables", { credentials: "omit" }).then(function (r) {
+      return r.ok ? { ok: true, texte: "Le document est lisible sans compte : la page publique du portail fonctionnera." }
+        : { ok: false, texte: "Ce document n'est pas lisible sans compte (erreur " + r.status + "). Dans Grist : Partager, puis Accès public en lecture seule." };
+    }, function () { return { ok: false, texte: "Vérification impossible depuis ce widget. Ouvrez l'adresse ci-dessous dans une fenêtre de navigation privée pour tester." }; });
+  }
+
+  function monter(docAuto) {
     brouillon = nouveauBrouillon();
+    if (!(brouillon.publication && brouillon.publication.lienDoc) && docAuto) { brouillon.publication = { lienDoc: docAuto, auto: true }; }
     var base = location.href.split("#")[0].split("?")[0];
     configLab = window.ConfigLab.monter(coque, {
       nom: "Widget portail",
@@ -246,6 +266,8 @@
           lienDoc: (brouillon.publication && brouillon.publication.lienDoc) || "",
           texte: "Page publique du portail : un menu DSFR qui affiche les pages publiques des outils, sous une seule adresse. Le document doit être partagé en lecture publique, ainsi que les documents des pages affichées.",
           champs: [],
+          indice: brouillon.publication && brouillon.publication.auto ? "Adresse du document reprise automatiquement. Il suffit que le document soit partagé en lecture publique." : "",
+          verifier: verifierPublic,
           construire: function (l) { return GP.lien(new URL("index.html", location.href).href, { doc: l }).replace("public=1&", ""); },
           surChangement: function (l) { brouillon.publication = { lienDoc: l }; }
         } },
@@ -272,7 +294,7 @@
   function demarrer() {
     return charger().then(function () {
       if (!existe) { installerEcran(); return; }
-      monter();
+      return adresseDocument().then(monter);
     });
   }
 

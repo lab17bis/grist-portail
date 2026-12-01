@@ -2,6 +2,12 @@
 
 Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans retirer ce qui existe.
 
+## 2026-12-01 (aperçu, publication et aides)
+- Correction : « URL trop long » dans l'éditeur quand un logo ou beaucoup de pages étaient réglés. L'aperçu reçoit désormais la configuration par message, plus dans l'adresse.
+- Onglet Publication : l'adresse du document est reprise automatiquement depuis Grist, le widget vérifie que le document est lisible sans compte, et l'adresse du portail à diffuser s'affiche tout de suite.
+- Onglet Réglages : rappel qu'il faut cliquer sur Enregistrer pour conserver les pages.
+- Générateur (configurer.html) : bandeau précisant qu'il ne garde rien, et message clair quand le lien est trop long (logo chargé depuis un fichier).
+
 ## 2026-11-28 (statut de l'éditeur)
 - Barre de l'éditeur : le statut affiche « Non enregistré » (au lieu de « Modifications non enregistrées »), plus court ; la barre ne passe plus sur deux lignes sur un écran étroit.
 

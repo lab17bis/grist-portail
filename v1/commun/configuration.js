@@ -56,7 +56,7 @@
       "<p class=\"fr-text--sm\">" + (pb.texte || "Cet outil peut être consulté en page complète, sans compte Grist, en lecture seule.") + "</p>" +
       "<div class=\"fr-input-group\"><label class=\"fr-label\" for=\"" + id + "-doc\">Lien du document Grist partagé en lecture publique" +
       "<span class=\"fr-hint-text\">Dans Grist : Partager, puis « Accès public » en lecture seule, puis copiez le lien.</span></label>" +
-      "<input class=\"fr-input cl-code\" id=\"" + id + "-doc\" value=\"" + esc(pb.lienDoc || "") + "\" placeholder=\"https://docs.getgrist.com/…\"></div>" +
+      "<input class=\"fr-input cl-code\" id=\"" + id + "-doc\" value=\"" + esc(pb.lienDoc || "") + "\" placeholder=\"https://docs.getgrist.com/…\">" + (pb.indice ? "<p class=\"fr-text--sm fr-mt-1v\">" + esc(pb.indice) + "</p>" : "") + "</div>" +
       (pb.champs || []).map(function (c, i) {
         if (c.type === "case") {
           return "<div class=\"fr-checkbox-group fr-mb-2w\"><input type=\"checkbox\" id=\"" + id + "-ch" + i + "\"" + (c.valeur ? " checked" : "") + "><label class=\"fr-label\" for=\"" + id + "-ch" + i + "\">" + esc(c.libelle) + (c.aide ? "<span class=\"fr-hint-text\">" + esc(c.aide) + "</span>" : "") + "</label></div>";
@@ -71,9 +71,18 @@
     if (!r) { return; }
     var l = pb.lienDoc ? pb.construire(pb.lienDoc) : null;
     if (!l) { r.innerHTML = "<p class=\"fr-text--sm\">Renseignez le lien du document pour obtenir l'adresse de la page publique.</p>"; return; }
+    var verif = "";
+    if (pb.verifier) { verif = "<p class=\"fr-text--sm fr-mt-1w\" id=\"" + id + "-verif\" role=\"status\">Vérification du partage public du document…</p>"; }
     r.innerHTML = "<div class=\"fr-input-group\"><label class=\"fr-label\" for=\"" + id + "-lien\">Lien à diffuser</label><input class=\"fr-input cl-code\" id=\"" + id + "-lien\" readonly value=\"" + esc(l) + "\"></div>" +
       "<ul class=\"fr-btns-group fr-btns-group--inline fr-btns-group--sm\"><li><button type=\"button\" class=\"fr-btn fr-btn--secondary\" data-cl-copier=\"" + id + "-lien\">Copier le lien</button></li>" +
-      "<li><a class=\"fr-btn fr-btn--tertiary\" href=\"" + esc(l) + "\" target=\"_blank\" rel=\"noopener\" title=\"Ouvrir la page publique - nouvelle fenêtre\">Ouvrir la page</a></li></ul>";
+      "<li><a class=\"fr-btn fr-btn--tertiary\" href=\"" + esc(l) + "\" target=\"_blank\" rel=\"noopener\" title=\"Ouvrir la page publique - nouvelle fenêtre\">Ouvrir la page</a></li></ul>" + verif;
+    if (pb.verifier) {
+      var jeton = (pb.__jeton = (pb.__jeton || 0) + 1);
+      pb.verifier(pb.lienDoc).then(function (v) {
+        var z = document.getElementById(id + "-verif");
+        if (z && jeton === pb.__jeton) { z.className = "fr-text--sm fr-mt-1w " + (v.ok ? "fr-icon-success-fill" : "fr-icon-warning-fill"); z.textContent = v.texte; }
+      });
+    }
   }
   function brancherPublier(zone, pub, id, modifie) {
     if (!pub || !pub.publier) { return; }

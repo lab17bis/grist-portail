@@ -67,7 +67,9 @@
     $("cf-lien").value = lien;
     $("cf-ouvrir").setAttribute("href", lien);
     if (ecrireJson) { $("cf-json").value = JSON.stringify(c, null, 2); }
-    $("cf-avis").textContent = lien.length > 2000 ? "Lien long (" + lien.length + " caractères) : certains services de messagerie le coupent. Enregistrez plutôt la configuration dans config.json ou dans un document Grist." : "";
+    var logoFichier = !!(c.page.logo && /^data:/.test(c.page.logo.src));
+    $("cf-avis").textContent = lien.length > 6000 ? "Lien trop long (" + lien.length + " caractères) : le serveur le refusera." + (logoFichier ? " Le logo chargé depuis un fichier en est la cause : indiquez plutôt l'adresse d'une image en ligne." : "") + " Utilisez le widget Portail dans Grist, ou enregistrez la configuration dans config.json."
+      : lien.length > 2000 ? "Lien long (" + lien.length + " caractères) : certains services de messagerie le coupent." + (logoFichier ? " Un logo chargé depuis un fichier alourdit le lien : préférez l'adresse d'une image en ligne." : " Enregistrez plutôt la configuration dans config.json ou dans un document Grist.") : "";
   }
 
   function charger(c) {

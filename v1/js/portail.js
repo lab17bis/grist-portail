@@ -2,7 +2,8 @@
  * Portail : page DSFR à menu qui intègre les pages publiques des outils Grist.
  *
  * La configuration vient, dans cet ordre, de :
- *   ?c=<configuration encodée>      construite par configurer.html
+ *   ?c=<configuration encodée>      construite par configurer.html (adresse limitée à quelques milliers de caractères : pas de logo en image)
+ *   ?recevoir=1                     aperçu dans l'éditeur : configuration envoyée par message par la page parente
  *   ?config=<adresse d'un .json>    fichier hébergé (doit autoriser la lecture depuis un autre site)
  *   ?doc=<lien Grist public>        document Grist : table Portail_Onglets + réglages dans la colonne Config_portail
  *   config.json                     fichier voisin de cette page
@@ -39,6 +40,7 @@
   var P = new URLSearchParams(location.search);
   var cfg = null;
   var entrees = [];
+  var ecoute = false;
 
   function esc(t) {
     return String(t === null || t === undefined ? "" : t).replace(/[&<>"']/g, function (c) {
@@ -89,7 +91,19 @@
     });
   }
 
+  // Aperçu dans l'éditeur : la configuration arrive par message de la page parente (pas dans l'adresse, qui serait trop longue).
+  function depuisParent() {
+    return new Promise(function (resolve) {
+      window.addEventListener("message", function (e) {
+        if (e.source !== window.parent || !e.data || e.data.type !== "lab-portail-config" || !e.data.config) { return; }
+        if (!cfg) { resolve(e.data.config); } else { demarrer(e.data.config); }
+      });
+      window.parent.postMessage({ type: "lab-portail-pret" }, "*");
+    });
+  }
+
   function lireConfiguration() {
+    if (P.get("recevoir") === "1" && window.parent !== window) { return depuisParent(); }
     if (P.get("c")) {
       var c = GP.decoder(P.get("c"));
       return c ? Promise.resolve(c) : Promise.reject(new Error("Configuration de l'adresse illisible."));
@@ -195,8 +209,11 @@
       document.getElementById("po-contenu").innerHTML = "<div class=\"fr-container fr-my-4w\"><div class=\"fr-callout\"><h1 class=\"fr-callout__title\">Portail non configuré</h1><p class=\"fr-callout__text\">Aucune page à afficher. Construisez la configuration avec <a href=\"configurer.html\">le générateur</a>.</p></div></div>";
       return;
     }
-    window.addEventListener("hashchange", afficher);
-    window.addEventListener("resize", function () { var f = document.querySelector(".po-cadre"); if (f) { hauteur(f); } });
+    if (!ecoute) {
+      ecoute = true;
+      window.addEventListener("hashchange", afficher);
+      window.addEventListener("resize", function () { var f = document.querySelector(".po-cadre"); if (f) { hauteur(f); } });
+    }
     afficher();
   }
 
