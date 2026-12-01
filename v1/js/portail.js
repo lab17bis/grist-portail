@@ -80,7 +80,10 @@
       GP.lireTable("Portail_Onglets")
     ]).then(function (res) {
       var c = res[0] || {};
-      var lignes = res[1].filter(function (l) { return l.Actif !== false; }).sort(function (a, b) { return (a.Ordre || 0) - (b.Ordre || 0) || a.id - b.id; });
+      var toutes = res[1];
+      var lignes = toutes.filter(function (l) { return l.Actif !== false; }).sort(function (a, b) { return (a.Ordre || 0) - (b.Ordre || 0) || a.id - b.id; });
+      c.masquees = toutes.length - lignes.length;
+      c.depuisDoc = true;
       c.onglets = lignes.map(function (l) {
         var o = { titre: l.Titre, outil: l.Outil, lien: l.Lien, table: l.Table, adresse: l.Adresse };
         if (l.Options) { try { o.options = JSON.parse(l.Options); } catch (e) { /* réglage ignoré */ } }
@@ -206,7 +209,14 @@
     if (P.get("integre") === "1") { document.body.classList.add("po-integre"); }
     entrees = construire();
     if (!entrees.length) {
-      document.getElementById("po-contenu").innerHTML = "<div class=\"fr-container fr-my-4w\"><div class=\"fr-callout\"><h1 class=\"fr-callout__title\">Portail non configuré</h1><p class=\"fr-callout__text\">Aucune page à afficher. Construisez la configuration avec <a href=\"configurer.html\">le générateur</a>.</p></div></div>";
+      var aide;
+      if (cfg.depuisDoc) {
+        aide = "Le document Grist est lisible, mais il ne contient aucune page à afficher" + (cfg.masquees ? " (" + cfg.masquees + " page(s) masquée(s) : dans le widget, cochez « Afficher cette page dans le menu »)" : "") +
+          ". Dans Grist, ouvrez le widget du portail, ajoutez des pages puis cliquez sur Enregistrer. Le générateur n'est pas nécessaire.";
+      } else {
+        aide = "Aucune page à afficher. Construisez la configuration avec <a href=\"configurer.html\">le générateur</a>, ou réglez le portail dans Grist avec le widget.";
+      }
+      document.getElementById("po-contenu").innerHTML = "<div class=\"fr-container fr-my-4w\"><div class=\"fr-callout\"><h1 class=\"fr-callout__title\">Portail non configuré</h1><p class=\"fr-callout__text\">" + (cfg.depuisDoc ? esc(aide) : aide) + "</p></div></div>";
       return;
     }
     if (!ecoute) {

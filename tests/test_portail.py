@@ -89,6 +89,16 @@ with sync_playwright() as p:
     verifier('document Grist : pages triées par ordre, page inactive absente', pg.locator('.po-lien').all_inner_texts() == ['Première', 'Deuxième'])
     verifier('document Grist : options transmises', 'config=' in pg.locator('iframe.po-cadre').get_attribute('src'))
 
+    # 3 bis. Document lisible mais sans page affichable : pas de renvoi vers le générateur
+    tables['Portail_Onglets']['rows'] = [{'Titre': 'Cachée', 'Outil': 'carte', 'Lien': 'https://grist.test/doc/DOC1', 'Ordre': 1, 'Actif': False}]
+    pg.goto(URL + '?doc=https://grist.test/doc/DOC1'); pg.wait_for_selector('.fr-callout')
+    t = pg.locator('.fr-callout').inner_text()
+    verifier('document vide : message vers le widget, pas vers le générateur', 'Enregistrer' in t and '1 page(s) masquée' in t and pg.locator('.fr-callout a').count() == 0)
+    pg.unroute('**/api/docs/DOC1/**')
+    pg.route('**/api/docs/DOC1/**', lambda r: r.fulfill(status=403, headers={'access-control-allow-origin': '*'}, body='{}'))
+    pg.goto(URL + '?doc=https://grist.test/doc/DOC1'); pg.wait_for_selector('.fr-alert--error')
+    verifier('document privé : erreur de lecture explicite', 'erreur 403' in pg.locator('.fr-alert--error').inner_text())
+
     # 4. Erreurs
     pg.goto(URL + '?c=%%%'); pg.wait_for_selector('.fr-alert--error')
     verifier('configuration illisible : message', 'illisible' in pg.locator('.fr-alert--error').inner_text())

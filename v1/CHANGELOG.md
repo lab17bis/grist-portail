@@ -2,6 +2,10 @@
 
 Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans retirer ce qui existe.
 
+## 2026-12-01 (portail vide, vérification des pages)
+- Un portail lu depuis un document Grist lisible mais sans page affichable indique quoi faire (ouvrir le widget, ajouter des pages, Enregistrer ; pages masquées signalées) au lieu de renvoyer vers le générateur, qui ne garde rien.
+- Onglet Publication : la vérification porte aussi sur le document de chaque page et nomme celles qui resteraient vides pour les visiteurs.
+
 ## 2026-12-01 (aperçu, publication et aides)
 - Correction : « URL trop long » dans l'éditeur quand un logo ou beaucoup de pages étaient réglés. L'aperçu reçoit désormais la configuration par message, plus dans l'adresse.
 - Onglet Publication : l'adresse du document est reprise automatiquement depuis Grist, le widget vérifie que le document est lisible sans compte, et l'adresse du portail à diffuser s'affiche tout de suite.

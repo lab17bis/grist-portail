@@ -240,14 +240,31 @@
     try { return grist.docApi.getAccessToken({ readOnly: true }).then(function (t) { return (t && t.baseUrl) || ""; }, function () { return ""; }); }
     catch (e) { return Promise.resolve(""); }
   }
-  // Le document est-il lisible sans compte ? (requis pour la page publique du portail)
-  function verifierPublic(lien) {
+  // Le document est-il lisible sans compte ? (requis pour la page publique du portail, et pour le document de chaque page affichée)
+  function lisible(lien) {
     var cible = GP && GP.analyserLien(lien);
-    if (!cible) { return Promise.resolve({ ok: false, texte: "Adresse du document non reconnue." }); }
-    return fetch(cible.base + "/tables", { credentials: "omit" }).then(function (r) {
-      return r.ok ? { ok: true, texte: "Le document est lisible sans compte : la page publique du portail fonctionnera." }
-        : { ok: false, texte: "Ce document n'est pas lisible sans compte (erreur " + r.status + "). Dans Grist : Partager, puis Accès public en lecture seule." };
-    }, function () { return { ok: false, texte: "Vérification impossible depuis ce widget. Ouvrez l'adresse ci-dessous dans une fenêtre de navigation privée pour tester." }; });
+    if (!cible) { return Promise.resolve({ ok: false, code: "adresse" }); }
+    return fetch(cible.base + "/tables", { credentials: "omit" }).then(function (r) { return { ok: r.ok, code: r.status }; }, function () { return { ok: false, code: "reseau" }; });
+  }
+  function verifierPublic(lien) {
+    var r0 = null, autres = [], vus = {};
+    (brouillon ? brouillon.pages : []).forEach(function (p) {
+      var k = p.mode === "outil" && GP && GP.analyserLien(p.lien) ? GP.analyserLien(p.lien).base : "";
+      if (k && !vus[k]) { vus[k] = true; autres.push({ titre: p.titre || "(sans titre)", lien: p.lien, base: k }); }
+    });
+    var cible0 = GP && GP.analyserLien(lien);
+    autres = autres.filter(function (x) { return !cible0 || x.base !== cible0.base; });
+    return lisible(lien).then(function (r) {
+      r0 = r;
+      return Promise.all(autres.map(function (x) { return lisible(x.lien).then(function (y) { return { x: x, y: y }; }); }));
+    }).then(function (res) {
+      if (r0.code === "adresse") { return { ok: false, texte: "Adresse du document non reconnue." }; }
+      if (r0.code === "reseau") { return { ok: false, texte: "Vérification impossible depuis ce widget. Ouvrez l'adresse ci-dessous dans une fenêtre de navigation privée pour tester." }; }
+      if (!r0.ok) { return { ok: false, texte: "Ce document n'est pas lisible sans compte (erreur " + r0.code + "). Dans Grist : Partager, puis Accès public en lecture seule." }; }
+      var ko = res.filter(function (z) { return !z.y.ok; }).map(function (z) { return "« " + z.x.titre + " »"; });
+      if (ko.length) { return { ok: false, texte: "Le document du portail est lisible, mais pas celui de la page " + ko.join(", ") + " : elle resterait vide pour les visiteurs. Partagez ce document en lecture publique." }; }
+      return { ok: true, texte: "Le document est lisible sans compte" + (autres.length ? ", ainsi que celui de chaque page" : "") + " : la page publique du portail fonctionnera." };
+    });
   }
 
   function monter(docAuto) {

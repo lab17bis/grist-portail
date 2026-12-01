@@ -15,7 +15,9 @@ Le widget suit l'éditeur commun aux autres outils : nom et statut à gauche, qu
 | **Réglages** | Page d'accueil facultative, puis les pages du menu : titre, outil et document Grist, ou adresse d'une page publique ; ordre, affichage, retrait. |
 | **En-tête et pied** | Bloc-marque, logo, titre, pied de page. |
 | **Aperçu** | Le portail complet, avec son en-tête et son pied de page (onglet ouvert par défaut). |
-| **Publication** | Le lien de la page publique du portail, à partir du lien du document Grist partagé en lecture publique. |
+| **Publication** | Le lien de la page publique du portail. L'adresse du document est reprise de Grist ; le widget vérifie que le document, et celui de chaque page, est lisible sans compte, et signale la page dont le document est privé. |
+
+Les pages ne sont gardées qu'après un clic sur *Enregistrer*. L'aperçu reçoit la configuration par message : il n'a pas de limite de longueur, même avec un logo chargé comme fichier.
 
 **Éditeur du widget ou page d'usage, avec le même lien.** Chaque vue Grist choisit ce qu'elle affiche (onglet *Publication*, rubrique *Affichage de cette vue Grist*) : l'**éditeur du widget** (affichage par défaut) ou la **page d'usage** (l'outil avec son en-tête et son pied de page, sans barre de réglages ; un lien *Éditer le widget*, en bas de page, rouvre l'éditeur). Après *Appliquer à cette vue*, cliquez sur *Enregistrer* en haut à droite de la vue Grist pour garder le choix. Pour avoir les deux dans un document, ajoutez deux vues Personnalisées avec la même adresse. Ce choix n'est pas une protection : les droits restent ceux du document (Partager, Permissions avancées).
 
@@ -35,7 +37,7 @@ Deux pages : la page publique de [grist-consultation](https://github.com/lab17bi
 
 ## Configurer
 
-Le plus simple : ouvrir `configurer.html`. Le générateur produit un lien de portail prêt à partager et la configuration au format JSON. Il sait aussi reprendre une configuration existante.
+Le plus simple : ouvrir `configurer.html`. Le générateur produit un lien de portail prêt à partager et la configuration au format JSON. Il sait aussi reprendre une configuration existante, mais il ne garde rien : pour retrouver et modifier un portail, réglez-le dans Grist avec le widget, ou conservez le lien produit. Un portail lu depuis un document Grist qui ne contient aucune page affichable indique d'ouvrir le widget et d'enregistrer, sans renvoyer vers le générateur.
 
 La configuration est lue, dans cet ordre, depuis :
 
