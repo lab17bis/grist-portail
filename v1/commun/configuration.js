@@ -25,6 +25,9 @@
  *   options.modifieInitial: facultatif, vrai pour ouvrir avec le badge « Non enregistré »
  *   options.surOnglet     : facultatif, function (id) : appelée à chaque changement d'onglet (utile pour redimensionner une carte ou un graphique)
  *   options.ongletInitial : facultatif, identifiant de l'onglet à ouvrir (« vue » ouvre l'Aperçu)
+ *   options.outil         : facultatif, nom de l'outil pour les statistiques (« grist-reunion » ; par défaut, déduit de l'adresse)
+ *   options.statistiques  : facultatif, false pour ne pas afficher l'onglet « Statistiques »
+ * Onglet « Statistiques » : compteur de visites commun (commun/visites.js, chargé par la page du widget).
  * Renvoie { modifie(oui), message(type, texte), enregistre(oui), onglet(id), rafraichir(id), ongletActif(), estModifie() }.
  * rafraichir(id) redessine un onglet propre à l'outil (par exemple après un enregistrement).
  *
@@ -150,7 +153,10 @@
       : { id: "_reglages", libelle: "Réglages", sous: (opt.onglets || []).map(function (o) { return { id: o.id, libelle: o.libelle }; }) };
     var barreOnglets = ((opt.onglets || []).length ? [reglages] : [])
       .concat([{ id: "page", libelle: "En-tête et pied" }, { id: "apercu", libelle: "Aperçu" }, { id: "publication", libelle: "Publication" }]);
-    var sections = (opt.vue ? ["vue"] : []).concat(propres).concat(["page", "apercu", "publication"]);
+    var avecStats = opt.statistiques !== false && !!global.VisitesLab;
+    if (avecStats) { barreOnglets.push({ id: "statistiques", libelle: "Statistiques" }); }
+    var sections = (opt.vue ? ["vue"] : []).concat(propres).concat(["page", "apercu", "publication"]).concat(avecStats ? ["statistiques"] : []);
+    var statsMontees = null;
     function normal(i) { return i === "vue" ? "apercu" : (i === "_reglages" ? (propres[0] || "page") : i); }
     var actif = normal(opt.ongletInitial || (opt.vue ? "apercu" : (propres[0] || "page")));
     if (sections.indexOf(actif) < 0) { actif = opt.vue ? "apercu" : sections[0]; }
@@ -262,6 +268,10 @@
       sections.forEach(function (o) { zone(o).hidden = o !== i; });
       if (i === "apercu") { rendreApercu(); }
       if (i === "publication" && opt.publication && opt.publication.publier) { resultatPublier(zone("publication"), opt.publication.publier, id); }
+      if (i === "statistiques") {
+        if (!statsMontees) { statsMontees = global.VisitesLab.monterStatistiques(zone("statistiques"), { outil: opt.outil }); }
+        else if (statsMontees.rafraichir) { statsMontees.rafraichir(); }
+      }
       if (opt.surOnglet) { try { opt.surOnglet(i); } catch (e) { /* sans effet */ } }
     }
 
