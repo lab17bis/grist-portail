@@ -24,5 +24,7 @@ body > a.fr-link:first-child:not(:focus) { position: absolute; left: -9999px; }
 .po-widget .po-marge { padding: 0 1rem; }
 .po-page-fiche { border: 1px solid var(--border-default-grey); border-radius: .25rem; padding: .75rem 1rem; margin-bottom: 1rem; }
 .po-page-fiche .po-barre { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
-.po-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0 1rem; }
+.po-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem 1rem; }
+.po-grille > * { margin: 0; min-width: 0; }
+.po-grille:not(:last-child) { margin-bottom: 1.5rem; }
 .po-cadre-vue { display: block; width: 100%; border: 0; background: #fff; min-height: 560px; }
