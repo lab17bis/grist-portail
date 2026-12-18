@@ -174,6 +174,12 @@
     cadre.style.height = Math.max(600, h) + "px";
   }
 
+  // Détail par élément du compteur de visites (commun/visites.js) : sans effet tant que le document ne l'a pas activé.
+  // L'aperçu de l'éditeur (?recevoir=1) ne compte rien.
+  function compter(action, element) {
+    try { if (P.get("recevoir") !== "1" && window.VisitesLab) { window.VisitesLab.evenement({ action: action, element: element, outil: "grist-portail" }); } } catch (er) { /* le compteur ne doit jamais gêner */ }
+  }
+
   function afficher() {
     var id = location.hash.replace(/^#\/?/, "");
     var e = entrees.filter(function (x) { return x.id === id; })[0] || entrees[0];
@@ -193,8 +199,11 @@
       zone.innerHTML = "<div class=\"fr-container fr-my-4w\"><div class=\"fr-alert fr-alert--warning\"><h1 class=\"fr-alert__title\">" + esc(e.titre) + "</h1><p>Cette page n'est pas configurée correctement : lien du document Grist ou adresse de page publique manquant ou non valide.</p></div></div>";
       return;
     }
-    zone.innerHTML = "<div class=\"fr-container\"><div class=\"po-outils\"><a class=\"fr-link fr-icon-external-link-line fr-link--icon-right\" target=\"_blank\" rel=\"noopener\" href=\"" + esc(e.seul) + "\" title=\"Ouvrir « " + esc(e.titre) + " » seule - nouvelle fenêtre\">Ouvrir cette page seule</a></div></div>" +
+    compter("Consultation", e.titre);
+    zone.innerHTML = "<div class=\"fr-container\"><div class=\"po-outils\"><a class=\"fr-link fr-icon-external-link-line fr-link--icon-right\" data-compter-lien target=\"_blank\" rel=\"noopener\" href=\"" + esc(e.seul) + "\" title=\"Ouvrir « " + esc(e.titre) + " » seule - nouvelle fenêtre\">Ouvrir cette page seule</a></div></div>" +
       "<iframe class=\"po-cadre\" title=\"" + esc(e.titre) + "\" src=\"" + esc(e.src) + "\" sandbox=\"allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads\"></iframe>";
+    var seule = zone.querySelector("[data-compter-lien]");
+    if (seule) { seule.addEventListener("click", function () { compter("Lien", e.titre); }); }
     hauteur(zone.querySelector("iframe"));
   }
 

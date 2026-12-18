@@ -275,7 +275,7 @@
       nom: "Widget portail",
       vue: { libelle: "Portail", element: app },
       page: brouillon.page,
-      onglets: [{ id: "pages", libelle: "Pages", rendre: function (zone) { ongletPages(zone); } }],
+      onglets: [{ id: "pages", libelle: "Pages", rendre: function (zone) { ongletPages(zone); } }].concat(window.VisitesLab ? [{ id: "statistiques", libelle: "Statistiques", rendre: function (zone) { window.VisitesLab.monterStatistiques(zone, { outil: "grist-portail", detail: true }); } }] : []),
       surApercu: function (ouvert) { if (ouvert) { dessinerVue(); } },
       surOnglet: function (id) { if (id === "vue" || id === "apercu") { dessinerVue(); } },
       publication: { mode: "connecte", adresseWidget: base,
