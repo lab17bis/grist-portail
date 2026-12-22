@@ -127,6 +127,12 @@ L'onglet *Statistiques* de l'éditeur compte les affichages des pages du documen
 - **Réglages** : compter ou non les vues dans Grist ; effacer les visites de plus de 13 mois.
 - C'est un indicateur, pas une mesure exacte : un robot qui imite un navigateur peut être compté, et une ligne peut être ajoutée à la main par le lien du formulaire. Le code est commun à tous les widgets (`commun/visites.js`).
 
+## Version stable et version d'essai
+
+L'adresse `…/v1/` est la version stable : c'est la seule à utiliser dans un document en service. L'adresse sans numéro suit la version en cours et sert à essayer les nouveautés.
+
+Pour publier une nouvelle version stable : essayez d'abord à l'adresse sans numéro, puis lancez `sh outils/publier-version.sh 1` (ou `2` pour une version qui change les tables). Le script contrôle les pages, copie la version, pose une étiquette et publie. En cas de problème, `sh outils/revenir-version.sh <étiquette>` remet la version stable dans un état antérieur.
+
 ## Licence
 
 Voir `v1/LICENSE`. Le DSFR (`v1/vendor/dsfr`) est distribué sous sa propre licence.
