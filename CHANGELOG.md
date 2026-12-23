@@ -4,6 +4,7 @@ Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans ret
 
 ## En essai
 
+- Tableau plus large que l'écran : il défile aussi au clavier dans Safari.
 - Budget, Catalogue, Graphiques et Questionnaire s'ajoutent à la liste des outils.
 - Page d'accueil : une tuile par page, avec une phrase de présentation facultative (case pour les masquer). La colonne `Description` n'est ajoutée à la table que si une phrase est saisie.
 - Un questionnaire peut être envoyé depuis le portail (formulaires permis dans la page intégrée).
