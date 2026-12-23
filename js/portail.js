@@ -22,17 +22,17 @@
 
   // Pages publiques des outils ; table : celle que la page attend quand la personne n'en indique pas. Remplaçables par la configuration (clé « outils »), par exemple pour un autre hébergement.
   var OUTILS = {
-    carte: { libelle: "Carte", page: "https://lab17bis.github.io/grist-carte/v1/index.html" },
-    graphe: { libelle: "Graphe", page: "https://lab17bis.github.io/grist-graphe/v1/index.html" },
-    consultation: { libelle: "Consultation", page: "https://lab17bis.github.io/grist-consultation/v1/index.html", table: "Consultations" },
-    reunion: { libelle: "Réunions", page: "https://lab17bis.github.io/grist-reunion/v1/public.html" },
-    management: { libelle: "Management visuel", page: "https://lab17bis.github.io/grist-management/v1/index.html", table: "Meteo" },
-    projets: { libelle: "Suivi de projets", page: "https://lab17bis.github.io/grist-projet/v1/index.html", table: "Projets" },
-    budget: { libelle: "Budget", page: "https://lab17bis.github.io/grist-budget/v1/index.html", table: "Budgets" },
+    carte: { libelle: "Carte", page: "https://lab17bis.github.io/grist-carte/v2/index.html" },
+    graphe: { libelle: "Graphe", page: "https://lab17bis.github.io/grist-graphe/v2/index.html" },
+    consultation: { libelle: "Consultation", page: "https://lab17bis.github.io/grist-consultation/v2/index.html", table: "Consultations" },
+    reunion: { libelle: "Réunions", page: "https://lab17bis.github.io/grist-reunion/v2/public.html" },
+    management: { libelle: "Management visuel", page: "https://lab17bis.github.io/grist-management/v2/index.html", table: "Meteo" },
+    projets: { libelle: "Suivi de projets", page: "https://lab17bis.github.io/grist-projet/v2/index.html", table: "Projets" },
+    budget: { libelle: "Budget", page: "https://lab17bis.github.io/grist-budget/v2/index.html", table: "Budgets" },
     // Pages lues avec ?grist=<document>&table=<table> ; le questionnaire lit un formulaire Grist publié, pas un document.
-    catalogue: { libelle: "Catalogue", page: "https://lab17bis.github.io/grist-catalogue/v1/index.html", grist: "table" },
-    graphique: { libelle: "Graphiques", page: "https://lab17bis.github.io/grist-graphique/v1/index.html", grist: "table" },
-    questionnaire: { libelle: "Questionnaire", page: "https://lab17bis.github.io/grist-questionnaire/v1/formulaire.html", grist: "formulaire" }
+    catalogue: { libelle: "Catalogue", page: "https://lab17bis.github.io/grist-catalogue/v2/index.html", grist: "table" },
+    graphique: { libelle: "Graphiques", page: "https://lab17bis.github.io/grist-graphique/v2/index.html", grist: "table" },
+    questionnaire: { libelle: "Questionnaire", page: "https://lab17bis.github.io/grist-questionnaire/v2/formulaire.html", grist: "formulaire" }
   };
 
   var GP = window.GristPublic;

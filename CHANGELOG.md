@@ -2,6 +2,12 @@
 
 Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans retirer ce qui existe.
 
+## Version 2, 2026-12-23
+
+- Version 2 : une nouvelle adresse, `v2/`. La version 1 reste en service, inchangée. Pour changer, remplacez `v1` par `v2` dans l'adresse du widget ; tables et réglages sont repris tels quels.
+- Les outils proposés ouvrent leur page en version 2.
+- Bandeau de chiffres des statistiques harmonisé dans tous les widgets : même présentation, mêmes repères au téléphone et en thème sombre.
+
 ## 2026-12-23
 
 - Pages Consultation, Management visuel et Suivi de projets choisies « par outil » : elles restaient sur « Chargement… », la table attendue est maintenant transmise.

@@ -16,17 +16,17 @@
     {
       "titre": "Carte",
       "texte": "Les structures du réseau, sur un plan.",
-      "adresse": "https://lab17bis.github.io/grist-carte/v1/?demo"
+      "adresse": "https://lab17bis.github.io/grist-carte/v2/?demo"
     },
     {
       "titre": "Catalogue",
       "texte": "Des fiches à parcourir et à filtrer.",
-      "adresse": "https://lab17bis.github.io/grist-catalogue/v1/?demo"
+      "adresse": "https://lab17bis.github.io/grist-catalogue/v2/?demo"
     },
     {
       "titre": "Graphiques",
       "texte": "Les chiffres de l'activité.",
-      "adresse": "https://lab17bis.github.io/grist-graphique/v1/?demo"
+      "adresse": "https://lab17bis.github.io/grist-graphique/v2/?demo"
     }
   ]
 }

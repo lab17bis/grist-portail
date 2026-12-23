@@ -2,9 +2,9 @@
 
 Portail en interface DSFR : une page à menu qui rassemble les pages publiques des outils Grist (carte, graphe, consultation, réunions, management visuel, suivi de projets). Le portail ne lit rien lui-même : il affiche chaque page publique dans un cadre, avec le nom, le logo et le pied de page de la communauté.
 
-Adresse stable de la page publique : `https://lab17bis.github.io/grist-portail/v1/`
+Adresse stable de la page publique : `https://lab17bis.github.io/grist-portail/v2/`
 
-Adresse du widget (configurateur, à ajouter dans Grist comme vue personnalisée, accès complet) : `https://lab17bis.github.io/grist-portail/v1/widget.html`
+Adresse du widget (configurateur, à ajouter dans Grist comme vue personnalisée, accès complet) : `https://lab17bis.github.io/grist-portail/v2/widget.html`
 
 ## Le configurer dans Grist
 
@@ -110,7 +110,7 @@ Le portail n'ajoute aucune protection aux données : il affiche ce que chaque pa
 ## Tests
 
 ```bash
-(cd v1 && python3 -m http.server 8784 &)
+(cd v2 && python3 -m http.server 8784 &)
 CHROME=/usr/bin/google-chrome python3 tests/test_portail.py
 ```
 
@@ -129,12 +129,16 @@ L'onglet *Statistiques* de l'éditeur compte les affichages des pages du documen
 
 ## Version stable et version d'essai
 
-L'adresse `…/v1/` est la version stable : c'est la seule à utiliser dans un document en service. L'adresse sans numéro suit la version en cours et sert à essayer les nouveautés.
+L'adresse `…/v2/` est la version stable : c'est la seule à utiliser dans un document en service. L'adresse sans numéro suit la version en cours et sert à essayer les nouveautés.
+
+### Passer de la version 1 à la version 2
+
+Dans le panneau de la vue Grist (*Widget personnalisé › URL*), remplacez `v1` par `v2` dans l'adresse. Les tables et les réglages sont les mêmes : rien n'est à recopier. La version 2 n'ajoute une table ou une colonne qu'à votre demande. Pour revenir en arrière, remettez `v1` : ce que la version 2 a ajouté est gardé, et ignoré. L'adresse `v1/` et les liens publics déjà diffusés restent en service ; les nouveautés vont dans `v2/`.
 
 Pour publier une nouvelle version stable : essayez d'abord à l'adresse sans numéro, puis lancez `sh outils/publier-version.sh 1` (ou `2` pour une version qui change les tables). Le script contrôle les pages, copie la version, pose une étiquette et publie. En cas de problème, `sh outils/revenir-version.sh <étiquette>` (ou `<commit> 1`) remet la version stable dans un état antérieur.
 
 ## Licence
 
-Voir `v1/LICENSE`. Le DSFR (`v1/vendor/dsfr`) est distribué sous sa propre licence.
+Voir `v2/LICENSE`. Le DSFR (`v2/vendor/dsfr`) est distribué sous sa propre licence.
 
 Widget conçu par le Lab 17 bis, le laboratoire d'innovation publique de l'académie de Reims.

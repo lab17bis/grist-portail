@@ -34,7 +34,7 @@ with sync_playwright() as p:
     f.locator('#pg-lien-0').fill('https://grist.test/o/org/doc/DOC1')
     f.get_by_role('button', name='Ajouter une page').click()
     f.locator('#pg-titre-1').fill('Vote'); f.locator('#pg-mode-1').select_option('adresse')
-    f.locator('#pg-adresse-1').fill('https://lab17bis.github.io/grist-questionnaire/v1/formulaire.html?grist=x')
+    f.locator('#pg-adresse-1').fill('https://lab17bis.github.io/grist-questionnaire/v2/formulaire.html?grist=x')
     f.get_by_role('button', name='Descendre').first.click()
     verifier('pages : ordre modifiable', f.locator('#pg-titre-0').input_value() == 'Vote')
     f.get_by_role('button', name='Enregistrer').first.click()

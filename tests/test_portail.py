@@ -41,7 +41,7 @@ with sync_playwright() as p:
     verifier('accueil par défaut, texte échappé', pg.locator('h1').inner_text() == 'Bienvenue' and pg.locator('.po-accueil b').count() == 0 and '<b>sûr</b>' in pg.locator('.po-accueil').inner_text())
     pg.locator('.po-menu a', has_text='Carte').click(); pg.wait_for_selector('iframe.po-cadre')
     src = pg.locator('iframe.po-cadre').get_attribute('src')
-    verifier('carte : page publique de la carte, document, table, intégrée', src.startswith('https://lab17bis.github.io/grist-carte/v1/index.html?') and 'public=1' in src and 'doc=https%3A%2F%2Fgrist.test%2Fo%2Forg%2Fdoc%2FDOC1' in src and 'table=Lieux' in src and 'integre=1' in src)
+    verifier('carte : page publique de la carte, document, table, intégrée', src.startswith('https://lab17bis.github.io/grist-carte/v2/index.html?') and 'public=1' in src and 'doc=https%3A%2F%2Fgrist.test%2Fo%2Forg%2Fdoc%2FDOC1' in src and 'table=Lieux' in src and 'integre=1' in src)
     verifier('titre de l\'iframe', pg.locator('iframe.po-cadre').get_attribute('title') == 'Carte')
     verifier('iframe cloisonnée', 'allow-scripts' in pg.locator('iframe.po-cadre').get_attribute('sandbox') and 'allow-top-navigation' not in pg.locator('iframe.po-cadre').get_attribute('sandbox'))
     seul = pg.locator('.po-outils a').get_attribute('href')
@@ -49,7 +49,7 @@ with sync_playwright() as p:
     verifier('onglet courant signalé', pg.locator('.po-menu a[aria-current=page]').inner_text() == 'Carte' and pg.url.endswith('#/carte'))
     verifier('hauteur de l\'iframe suffisante', pg.locator('iframe.po-cadre').evaluate('e => e.getBoundingClientRect().height') >= 600)
     pg.locator('.po-menu a', has_text='Réunions').click(); pg.wait_for_function("document.querySelector('iframe').src.indexOf('public.html')>0")
-    verifier('réunions : page public.html', 'grist-reunion/v1/public.html?' in pg.locator('iframe.po-cadre').get_attribute('src') and 'table=' not in pg.locator('iframe.po-cadre').get_attribute('src'))
+    verifier('réunions : page public.html', 'grist-reunion/v2/public.html?' in pg.locator('iframe.po-cadre').get_attribute('src') and 'table=' not in pg.locator('iframe.po-cadre').get_attribute('src'))
     pg.locator('.po-menu a', has_text='Page libre').click(); pg.wait_for_function("document.querySelector('iframe').src.indexOf('outil.test')>0")
     src = pg.locator('iframe.po-cadre').get_attribute('src')
     verifier('page libre : adresse conservée + integre=1', src.startswith('https://outil.test/p.html?') and 'public=1' in src and 'integre=1' in src)
@@ -133,8 +133,8 @@ with sync_playwright() as p:
     verifier('une tuile par page, texte échappé', pg.locator('.po-tuiles .fr-tile').count() == 5 and 'Les <b>crédits</b>' in pg.locator('.po-tuiles').inner_text())
     def src(h): pg.evaluate("h => location.hash = '#/' + h", h); pg.wait_for_timeout(200); return pg.locator('iframe.po-cadre').get_attribute('src') if pg.locator('iframe.po-cadre').count() else None
     c2 = {'onglets': [{'titre': o, 'outil': o, 'lien': 'https://g.exemple.fr/o/x/doc/abc'} for o in ('consultation', 'management', 'projets', 'reunion')]}
-    verifier('budget : table par défaut', 'grist-budget/v1/index.html?public=1' in src('budget') and 'table=Budgets' in src('budget'))
-    verifier('catalogue : adresse de sa page publique', 'grist-catalogue/v1/index.html?grist=' in src('fiches') and 'table=Fiches' in src('fiches') and 'integre=1' in src('fiches'))
+    verifier('budget : table par défaut', 'grist-budget/v2/index.html?public=1' in src('budget') and 'table=Budgets' in src('budget'))
+    verifier('catalogue : adresse de sa page publique', 'grist-catalogue/v2/index.html?grist=' in src('fiches') and 'table=Fiches' in src('fiches') and 'integre=1' in src('fiches'))
     verifier('graphique sans table : message', src('sans-table') is None)
     verifier('questionnaire : lien de formulaire exigé', 'formulaire.html?grist=' in src('avis') and src('mauvais-lien') is None)
     pg.goto('about:blank'); pg.goto(URL + 'index.html?c=' + enc(c2)); pg.wait_for_timeout(600)
