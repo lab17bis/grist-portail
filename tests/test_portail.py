@@ -132,10 +132,13 @@ with sync_playwright() as p:
     pg.goto(URL + 'index.html?c=' + enc(c)); pg.wait_for_timeout(600)
     verifier('une tuile par page, texte échappé', pg.locator('.po-tuiles .fr-tile').count() == 5 and 'Les <b>crédits</b>' in pg.locator('.po-tuiles').inner_text())
     def src(h): pg.evaluate("h => location.hash = '#/' + h", h); pg.wait_for_timeout(200); return pg.locator('iframe.po-cadre').get_attribute('src') if pg.locator('iframe.po-cadre').count() else None
+    c2 = {'onglets': [{'titre': o, 'outil': o, 'lien': 'https://g.exemple.fr/o/x/doc/abc'} for o in ('consultation', 'management', 'projets', 'reunion')]}
     verifier('budget : table par défaut', 'grist-budget/v1/index.html?public=1' in src('budget') and 'table=Budgets' in src('budget'))
     verifier('catalogue : adresse de sa page publique', 'grist-catalogue/v1/index.html?grist=' in src('fiches') and 'table=Fiches' in src('fiches') and 'integre=1' in src('fiches'))
     verifier('graphique sans table : message', src('sans-table') is None)
     verifier('questionnaire : lien de formulaire exigé', 'formulaire.html?grist=' in src('avis') and src('mauvais-lien') is None)
+    pg.goto('about:blank'); pg.goto(URL + 'index.html?c=' + enc(c2)); pg.wait_for_timeout(600)
+    verifier('table attendue par chaque page transmise', all('table=' + t in src(o) for o, t in (('consultation', 'Consultations'), ('management', 'Meteo'), ('projets', 'Projets'))) and 'table=' not in src('reunion'))
     c['accueil']['tuiles'] = False
     pg.goto('about:blank'); pg.goto(URL + 'index.html?c=' + enc(c)); pg.wait_for_timeout(600)
     verifier('tuiles désactivées', pg.locator('.po-accueil').count() == 1 and pg.locator('.po-tuiles').count() == 0)

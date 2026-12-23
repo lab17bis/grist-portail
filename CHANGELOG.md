@@ -2,8 +2,9 @@
 
 Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans retirer ce qui existe.
 
-## En essai
+## 2026-12-23
 
+- Pages Consultation, Management visuel et Suivi de projets choisies « par outil » : elles restaient sur « Chargement… », la table attendue est maintenant transmise.
 - Tableau plus large que l'écran : il défile aussi au clavier dans Safari.
 - Budget, Catalogue, Graphiques et Questionnaire s'ajoutent à la liste des outils.
 - Page d'accueil : une tuile par page, avec une phrase de présentation facultative (case pour les masquer). La colonne `Description` n'est ajoutée à la table que si une phrase est saisie.
