@@ -163,10 +163,9 @@
   function menu(actif) {
     var zone = document.getElementById("po-menu");
     if (entrees.length < 2) { zone.innerHTML = ""; return; }
-    zone.innerHTML = "<nav class=\"po-menu\" role=\"navigation\" aria-label=\"Pages du portail\"><div class=\"fr-container\"><ul>" +
-      entrees.map(function (e) {
-        return "<li><a class=\"po-lien\" href=\"#/" + esc(e.id) + "\"" + (e.id === actif.id ? " aria-current=\"page\"" : "") + ">" + esc(e.titre) + "</a></li>";
-      }).join("") + "</ul></div></nav>";
+    zone.innerHTML = "<div class=\"po-menu\"><div class=\"fr-container\">" + window.NavLab.nav(entrees.map(function (e) {
+      return { libelle: e.titre, href: "#/" + e.id, actif: e.id === actif.id };
+    }), { libelle: "Pages du portail" }) + "</div></div>";
   }
 
   function hauteur(cadre) {

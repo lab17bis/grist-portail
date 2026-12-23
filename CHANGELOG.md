@@ -2,6 +2,11 @@
 
 Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans retirer ce qui existe.
 
+## En essai
+
+- Navigation principale du DSFR, sur une seule ligne, y compris sur téléphone.
+- Éditeur : la barre et ses rubriques suivent le DSFR (navigation principale, puis onglets posés sur le panneau) ; « Enregistrer » est centré dans sa ligne ; sur un écran étroit, la navigation passe dessous et défile.
+
 ## 2026-12-22 (corrections issues de l'audit)
 - Réglages : fermer ou recharger la page avec des réglages non enregistrés demande une confirmation. (Changer de page dans Grist retire le widget sans prévenir : aucun widget ne peut l'empêcher.)
 - Accessibilité des réglages : la rubrique ouverte est annoncée comme titre et comme zone principale de la page.
