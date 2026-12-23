@@ -4,10 +4,12 @@
 
   var OUTILS = [
     ["carte", "Carte"], ["graphe", "Graphe"], ["consultation", "Consultation"],
-    ["reunion", "Réunions"], ["management", "Management visuel"], ["projets", "Suivi de projets"]
+    ["reunion", "Réunions"], ["management", "Management visuel"], ["projets", "Suivi de projets"],
+    ["budget", "Budget"], ["catalogue", "Catalogue"], ["graphique", "Graphiques"], ["questionnaire", "Questionnaire"]
   ];
   var GP = window.GristPublic;
   var onglets = [{ titre: "", mode: "adresse", adresse: "" }];
+  var sansTuiles = false; // réglage repris d'une configuration existante
   var ZONE = document.getElementById("cf-onglets");
   var $ = function (id) { return document.getElementById(id); };
 
@@ -22,14 +24,15 @@
       var modeDoc = o.mode === "outil";
       return "<div class=\"pe-ligne\" data-i=\"" + i + "\">" +
         "<div class=\"fr-input-group\"><label class=\"fr-label\" for=\"cf-o" + i + "-titre\">Titre de la page</label><input class=\"fr-input\" id=\"cf-o" + i + "-titre\" data-champ=\"titre\" type=\"text\" value=\"" + esc(o.titre) + "\"></div>" +
+        "<div class=\"fr-input-group\"><label class=\"fr-label\" for=\"cf-o" + i + "-texte\">Phrase de présentation<span class=\"fr-hint-text\">Facultative : affichée sur la tuile de la page d'accueil.</span></label><input class=\"fr-input\" id=\"cf-o" + i + "-texte\" data-champ=\"texte\" type=\"text\" value=\"" + esc(o.texte || "") + "\"></div>" +
         "<div class=\"fr-select-group\"><label class=\"fr-label\" for=\"cf-o" + i + "-mode\">Désignation</label><select class=\"fr-select\" id=\"cf-o" + i + "-mode\" data-champ=\"mode\">" +
           "<option value=\"adresse\"" + (modeDoc ? "" : " selected") + ">Lien de la page publique de l'outil</option>" +
           "<option value=\"outil\"" + (modeDoc ? " selected" : "") + ">Outil et document Grist</option></select></div>" +
         (modeDoc ?
           "<div class=\"fr-select-group\"><label class=\"fr-label\" for=\"cf-o" + i + "-outil\">Outil</label><select class=\"fr-select\" id=\"cf-o" + i + "-outil\" data-champ=\"outil\">" +
             OUTILS.map(function (t) { return "<option value=\"" + t[0] + "\"" + (o.outil === t[0] ? " selected" : "") + ">" + t[1] + "</option>"; }).join("") + "</select></div>" +
-          "<div class=\"fr-input-group\"><label class=\"fr-label\" for=\"cf-o" + i + "-lien\">Lien du document Grist partagé en lecture publique</label><input class=\"fr-input\" id=\"cf-o" + i + "-lien\" data-champ=\"lien\" type=\"text\" value=\"" + esc(o.lien || "") + "\"></div>" +
-          "<div class=\"fr-input-group\"><label class=\"fr-label\" for=\"cf-o" + i + "-table\">Table<span class=\"fr-hint-text\">Pour la carte et le graphe. Laissez vide pour les autres outils.</span></label><input class=\"fr-input\" id=\"cf-o" + i + "-table\" data-champ=\"table\" type=\"text\" value=\"" + esc(o.table || "") + "\"></div>"
+          "<div class=\"fr-input-group\"><label class=\"fr-label\" for=\"cf-o" + i + "-lien\">Lien du document Grist partagé en lecture publique<span class=\"fr-hint-text\">Pour le questionnaire : lien du formulaire Grist publié (…/forms/…).</span></label><input class=\"fr-input\" id=\"cf-o" + i + "-lien\" data-champ=\"lien\" type=\"text\" value=\"" + esc(o.lien || "") + "\"></div>" +
+          "<div class=\"fr-input-group\"><label class=\"fr-label\" for=\"cf-o" + i + "-table\">Table<span class=\"fr-hint-text\">Pour la carte, le graphe, le catalogue et les graphiques. Laissez vide pour les autres outils.</span></label><input class=\"fr-input\" id=\"cf-o" + i + "-table\" data-champ=\"table\" type=\"text\" value=\"" + esc(o.table || "") + "\"></div>"
         :
           "<div class=\"fr-input-group\"><label class=\"fr-label\" for=\"cf-o" + i + "-adresse\">Lien de la page publique<span class=\"fr-hint-text\">Copié depuis l'onglet Publication de l'outil.</span></label><input class=\"fr-input\" id=\"cf-o" + i + "-adresse\" data-champ=\"adresse\" type=\"text\" value=\"" + esc(o.adresse || "") + "\"></div>") +
         "<ul class=\"fr-btns-group fr-btns-group--inline fr-btns-group--sm\">" +
@@ -49,13 +52,17 @@
     if ($("cf-acc-titre").value.trim() || $("cf-acc-texte").value.trim()) {
       c.accueil = { titre: $("cf-acc-titre").value.trim(), texte: $("cf-acc-texte").value.trim() };
     }
+    if (c.accueil && sansTuiles) { c.accueil.tuiles = false; }
     c.onglets = onglets.map(function (o) {
+      var r = { titre: o.titre };
+      if ((o.texte || "").trim()) { r.texte = o.texte.trim(); }
       if (o.mode === "outil") {
-        var r = { titre: o.titre, outil: o.outil || "carte", lien: (o.lien || "").trim() };
+        r.outil = o.outil || "carte"; r.lien = (o.lien || "").trim();
         if ((o.table || "").trim()) { r.table = o.table.trim(); }
         return r;
       }
-      return { titre: o.titre, adresse: (o.adresse || "").trim() };
+      r.adresse = (o.adresse || "").trim();
+      return r;
     }).filter(function (o) { return o.adresse || o.lien; });
     return c;
   }
@@ -83,9 +90,10 @@
     $("cf-pied").value = (p.pied && p.pied.texte) || "";
     $("cf-acc-titre").value = (c.accueil && c.accueil.titre) || "";
     $("cf-acc-texte").value = (c.accueil && c.accueil.texte) || "";
+    sansTuiles = !!(c.accueil && c.accueil.tuiles === false);
     onglets = (c.onglets || []).map(function (o) {
-      return o.adresse || !o.outil ? { titre: o.titre || "", mode: "adresse", adresse: o.adresse || "" } :
-        { titre: o.titre || "", mode: "outil", outil: o.outil, lien: o.lien || "", table: o.table || "" };
+      return o.adresse || !o.outil ? { titre: o.titre || "", texte: o.texte || "", mode: "adresse", adresse: o.adresse || "" } :
+        { titre: o.titre || "", texte: o.texte || "", mode: "outil", outil: o.outil, lien: o.lien || "", table: o.table || "" };
     });
     if (!onglets.length) { onglets = [{ titre: "", mode: "adresse", adresse: "" }]; }
     dessinerOnglets();

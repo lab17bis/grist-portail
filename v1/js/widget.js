@@ -13,9 +13,11 @@
 
   var TABLE = "Portail_Onglets", COL = "Config_portail";
   var COLONNES = [["Titre", "Text"], ["Outil", "Text"], ["Lien", "Text"], ["Table", "Text"], ["Adresse", "Text"],
-    ["Options", "Text"], ["Mappings", "Text"], ["Ordre", "Numeric"], ["Actif", "Bool"], [COL, "Text"]];
+    ["Description", "Text"], ["Options", "Text"], ["Mappings", "Text"], ["Ordre", "Numeric"], ["Actif", "Bool"], [COL, "Text"]];
   var OUTILS = [["carte", "Carte"], ["graphe", "Graphe"], ["consultation", "Consultation"], ["reunion", "Réunions"],
-    ["management", "Management visuel"], ["projets", "Suivi de projets"]];
+    ["management", "Management visuel"], ["projets", "Suivi de projets"], ["budget", "Budget"], ["catalogue", "Catalogue"],
+    ["graphique", "Graphiques"], ["questionnaire", "Questionnaire"]];
+  var AVEC_TABLE = { carte: 1, graphe: 1, catalogue: 1, graphique: 1 };
   var GP = window.GristPublic;
   var PAGE_DEFAUT = { marque: "République\nfrançaise", titre: "Portail", pied: { accessibilite: "" } };
 
@@ -65,7 +67,7 @@
   // Brouillon : copie de travail, modifiée par les onglets, écrite dans Grist à l'enregistrement.
   function nouveauBrouillon() {
     var pages = lignes.slice().sort(function (a, b) { return (a.Ordre || 0) - (b.Ordre || 0) || a.id - b.id; }).map(function (l) {
-      return { id: l.id, titre: l.Titre || "", mode: l.Adresse ? "adresse" : "outil", outil: l.Outil || "carte", lien: l.Lien || "", table: l.Table || "",
+      return { id: l.id, titre: l.Titre || "", texte: l.Description || "", mode: l.Adresse ? "adresse" : "outil", outil: l.Outil || "carte", lien: l.Lien || "", table: l.Table || "",
         adresse: l.Adresse || "", options: l.Options || "", mappings: l.Mappings || "", actif: l.Actif !== false };
     });
     var b = { page: Object.assign(copie(PAGE_DEFAUT), copie(reglages.page || {})), accueil: Object.assign({ titre: "", texte: "" }, reglages.accueil || {}),
@@ -80,6 +82,7 @@
     if (b.accueil && (b.accueil.titre || b.accueil.texte)) { c.accueil = b.accueil; }
     b.pages.forEach(function (p) {
       var o = { titre: p.titre };
+      if (String(p.texte || "").trim()) { o.texte = String(p.texte).trim(); }
       if (p.mode === "adresse") { o.adresse = p.adresse; } else { o.outil = p.outil; o.lien = p.lien; if (p.table) { o.table = p.table; } }
       var op = analyser(p.options), mp = analyser(p.mappings);
       if (op) { o.options = op; }
@@ -109,7 +112,7 @@
   });
   function dessinerVue() {
     if (app.querySelector("iframe")) { envoyerConfig(); ajusterVue(); return; }
-    app.innerHTML = "<iframe class=\"po-cadre-vue\" title=\"Portail\" src=\"" + esc(adresseApercu()) + "\" sandbox=\"allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads\"></iframe>";
+    app.innerHTML = "<iframe class=\"po-cadre-vue\" title=\"Portail\" src=\"" + esc(adresseApercu()) + "\" sandbox=\"allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads allow-forms\"></iframe>";
     ajusterVue();
   }
   function ajusterVue() {
@@ -140,12 +143,13 @@
     if (p.mode === "outil") {
       h += "<div class=\"fr-select-group\"><label class=\"fr-label\" for=\"pg-outil-" + i + "\">Outil</label><select class=\"fr-select\" id=\"pg-outil-" + i + "\" data-i=\"" + i + "\" data-k=\"outil\">" +
         OUTILS.map(function (o) { return "<option value=\"" + o[0] + "\"" + (o[0] === p.outil ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select></div>" +
-        champ("pg-lien-" + i, "Lien du document Grist partagé en lecture publique", p.lien, { attrs: "data-i=\"" + i + "\" data-k=\"lien\" placeholder=\"https://…\"" }) +
-        ((p.outil === "carte" || p.outil === "graphe") ? champ("pg-table-" + i, "Table à afficher", p.table, { attrs: "data-i=\"" + i + "\" data-k=\"table\"" }) : "");
+        champ("pg-lien-" + i, p.outil === "questionnaire" ? "Lien du formulaire Grist publié" : "Lien du document Grist partagé en lecture publique", p.lien, { aide: p.outil === "questionnaire" ? "Celui que Grist donne avec le bouton « Partager » du formulaire (…/forms/…)." : "", attrs: "data-i=\"" + i + "\" data-k=\"lien\" placeholder=\"https://…\"" }) +
+        (AVEC_TABLE[p.outil] ? champ("pg-table-" + i, "Table à afficher", p.table, { aide: p.outil === "graphique" ? "Celle qui porte les réglages du tableau de bord." : "", attrs: "data-i=\"" + i + "\" data-k=\"table\"" }) : "");
     } else {
       h += champ("pg-adresse-" + i, "Adresse de la page publique", p.adresse, { attrs: "data-i=\"" + i + "\" data-k=\"adresse\" placeholder=\"https://…\"",
         aide: "Copiée depuis l'onglet Publication de l'outil. Par exemple, l'adresse publique d'un questionnaire pour proposer une page de vote." });
     }
+    h += champ("pg-texte-" + i, "Phrase de présentation", p.texte, { attrs: "data-i=\"" + i + "\" data-k=\"texte\"", aide: "Facultative : affichée sur la tuile de la page d'accueil." });
     h += "</div><div class=\"fr-checkbox-group fr-checkbox-group--sm\"><input type=\"checkbox\" id=\"pg-actif-" + i + "\" data-i=\"" + i + "\" data-k=\"actif\"" + (p.actif ? " checked" : "") + ">" +
       "<label class=\"fr-label\" for=\"pg-actif-" + i + "\">Afficher cette page dans le menu</label></div>" +
       "<details class=\"fr-mt-1w\"><summary class=\"fr-text--sm\">Réglages avancés (JSON)</summary>" +
@@ -165,6 +169,7 @@
       "<h2 class=\"fr-h5\">Page d'accueil</h2><p class=\"fr-text--sm\">Facultative : laissez vide pour ouvrir directement sur la première page.</p>" +
       champ("ac-titre", "Titre", b.accueil.titre, { attrs: "data-ac=\"titre\"" }) +
       champ("ac-texte", "Texte", b.accueil.texte, { multiligne: true, lignes: 4, attrs: "data-ac=\"texte\"", aide: "Une ligne vide sépare deux paragraphes." }) +
+      "<div class=\"fr-checkbox-group fr-checkbox-group--sm\"><input type=\"checkbox\" id=\"ac-tuiles\" data-ac=\"tuiles\"" + (b.accueil.tuiles === false ? "" : " checked") + "><label class=\"fr-label\" for=\"ac-tuiles\">Afficher une tuile par page sous le texte</label></div>" +
       "<h2 class=\"fr-h5 fr-mt-3w\">Pages du menu</h2>";
     if (!b.pages.length) { h += "<p class=\"fr-text--sm\"><em>Aucune page pour l'instant.</em></p>"; }
     b.pages.forEach(function (p, i) { h += ficheDePage(p, i, b.pages.length); });
@@ -182,7 +187,7 @@
     zone.__brancheP = true;
     function maj(e) {
       var t = e.target, b = brouillon;
-      if (t.hasAttribute("data-ac")) { b.accueil[t.getAttribute("data-ac")] = t.value; modifie(); return; }
+      if (t.hasAttribute("data-ac")) { b.accueil[t.getAttribute("data-ac")] = t.type === "checkbox" ? t.checked : t.value; modifie(); return; }
       if (!t.hasAttribute("data-k")) { return; }
       var p = b.pages[+t.getAttribute("data-i")], k = t.getAttribute("data-k");
       if (!p) { return; }
@@ -195,7 +200,7 @@
     zone.addEventListener("click", function (e) {
       var bt = e.target.closest("button[data-act]"); if (!bt || bt.disabled) { return; }
       var a = bt.getAttribute("data-act"), i = +bt.getAttribute("data-i"), l = brouillon.pages;
-      if (a === "ajouter") { l.push({ id: null, titre: "", mode: "outil", outil: "carte", lien: "", table: "", adresse: "", options: "", mappings: "", actif: true }); }
+      if (a === "ajouter") { l.push({ id: null, titre: "", texte: "", mode: "outil", outil: "carte", lien: "", table: "", adresse: "", options: "", mappings: "", actif: true }); }
       else if (a === "retirer") { l.splice(i, 1); }
       else if (a === "monter" && i > 0) { l.splice(i - 1, 0, l.splice(i, 1)[0]); }
       else if (a === "descendre" && i < l.length - 1) { l.splice(i + 1, 0, l.splice(i, 1)[0]); }
@@ -212,11 +217,15 @@
     var vides = b.pages.filter(function (p) { return !String(p.titre).trim(); });
     if (vides.length) { configLab.message("error", "Donnez un titre à chaque page du menu."); return; }
     if (!aColonne(COL)) { actions.push(["AddColumn", TABLE, COL, { type: "Text", label: COL }]); }
+    // Colonne ajoutée après coup : créée seulement si une page a une phrase de présentation.
+    var avecTexte = aColonne("Description");
+    if (!avecTexte && b.pages.some(function (p) { return String(p.texte || "").trim(); })) { avecTexte = true; actions.push(["AddColumn", TABLE, "Description", { type: "Text", label: "Description" }]); }
     var gardes = {};
     b.pages.forEach(function (p, i) {
       var f = { Titre: String(p.titre).trim(), Outil: p.mode === "outil" ? p.outil : "", Lien: p.mode === "outil" ? String(p.lien).trim() : "",
         Table: p.mode === "outil" ? String(p.table).trim() : "", Adresse: p.mode === "adresse" ? String(p.adresse).trim() : "",
         Options: p.options || "", Mappings: p.mappings || "", Ordre: i + 1, Actif: !!p.actif };
+      if (avecTexte) { f.Description = String(p.texte || "").trim(); }
       if (p.id) { gardes[p.id] = true; actions.push(["UpdateRecord", TABLE, p.id, f]); } else { actions.push(["AddRecord", TABLE, null, f]); }
     });
     lignes.forEach(function (l) { if (!gardes[l.id]) { actions.push(["RemoveRecord", TABLE, l.id]); } });
@@ -317,7 +326,7 @@
   }
 
   if (window.self === window.top) {
-    app.innerHTML = "<div class=\"fr-callout\"><p class=\"fr-callout__text\">Ce widget se règle dans Grist : ajoutez une vue personnalisée avec cette adresse. La page publique du portail est <a href=\"index.html\">index.html</a>.</p></div>";
+    app.innerHTML = "<div class=\"fr-callout\"><p class=\"fr-callout__text\">Ce widget se règle dans Grist : ajoutez une vue personnalisée avec cette adresse. La page publique du portail est <a href=\"index.html\">index.html</a> ; en voici une <a href=\"index.html?demo\">démonstration</a>.</p></div>";
     return;
   }
   grist.ready({ requiredAccess: "full", allowSelectBy: false });
