@@ -122,6 +122,25 @@ with sync_playwright() as p:
     verifier('générateur : suppression d\'une page', pg.locator('#cf-onglets .pe-ligne').count() == 5)
     pg.fill('#cf-json', '{pas du json'); pg.click('#cf-charger')
     verifier('générateur : JSON illisible signalé', 'illisible' in pg.inner_text('#cf-etat'))
+    # Tuiles de l'accueil et outils ajoutés
+    c = {'page': {'titre': 'T'}, 'accueil': {'titre': 'Bonjour', 'texte': 'x'}, 'onglets': [
+        {'titre': 'Budget', 'outil': 'budget', 'lien': 'https://g.exemple.fr/o/x/doc/abc', 'texte': 'Les <b>crédits</b>'},
+        {'titre': 'Fiches', 'outil': 'catalogue', 'lien': 'https://g.exemple.fr/o/x/doc/abc', 'table': 'Fiches'},
+        {'titre': 'Sans table', 'outil': 'graphique', 'lien': 'https://g.exemple.fr/o/x/doc/abc'},
+        {'titre': 'Avis', 'outil': 'questionnaire', 'lien': 'https://g.exemple.fr/o/x/forms/cle/12'},
+        {'titre': 'Mauvais lien', 'outil': 'questionnaire', 'lien': 'https://g.exemple.fr/o/x/doc/abc'}]}
+    pg.goto(URL + 'index.html?c=' + enc(c)); pg.wait_for_timeout(600)
+    verifier('une tuile par page, texte échappé', pg.locator('.po-tuiles .fr-tile').count() == 5 and 'Les <b>crédits</b>' in pg.locator('.po-tuiles').inner_text())
+    def src(h): pg.evaluate("h => location.hash = '#/' + h", h); pg.wait_for_timeout(200); return pg.locator('iframe.po-cadre').get_attribute('src') if pg.locator('iframe.po-cadre').count() else None
+    verifier('budget : table par défaut', 'grist-budget/v1/index.html?public=1' in src('budget') and 'table=Budgets' in src('budget'))
+    verifier('catalogue : adresse de sa page publique', 'grist-catalogue/v1/index.html?grist=' in src('fiches') and 'table=Fiches' in src('fiches') and 'integre=1' in src('fiches'))
+    verifier('graphique sans table : message', src('sans-table') is None)
+    verifier('questionnaire : lien de formulaire exigé', 'formulaire.html?grist=' in src('avis') and src('mauvais-lien') is None)
+    c['accueil']['tuiles'] = False
+    pg.goto('about:blank'); pg.goto(URL + 'index.html?c=' + enc(c)); pg.wait_for_timeout(600)
+    verifier('tuiles désactivées', pg.locator('.po-accueil').count() == 1 and pg.locator('.po-tuiles').count() == 0)
+    pg.goto(URL + 'index.html?demo'); pg.wait_for_timeout(600)
+    verifier('démonstration : trois tuiles', pg.locator('.po-tuiles .fr-tile').count() == 3)
     verifier('aucune erreur JavaScript', not erreurs)
     if erreurs: print(erreurs[:3])
     b.close()

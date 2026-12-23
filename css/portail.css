@@ -6,7 +6,10 @@
 .po-outils { display: flex; justify-content: flex-end; padding: 0.5rem 0; }
 .po-cadre { display: block; width: 100%; border: 0; min-height: 600px; background: #fff; }
 .po-accueil { padding-top: 2rem; padding-bottom: 2rem; }
-.po-accueil p { max-width: 50rem; }
+.po-accueil > p { max-width: 50rem; }
+.po-tuiles { list-style: none; padding: 0; margin-top: 1rem; }
+.po-tuiles > li { padding-bottom: 0; }
+.po-tuiles .fr-tile { height: 100%; }
 
 /* Lien d'évitement : visible seulement au clavier. */
 body > a.fr-link:first-child:not(:focus) { position: absolute; left: -9999px; }

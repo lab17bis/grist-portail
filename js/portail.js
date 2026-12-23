@@ -10,11 +10,12 @@
  *
  * Configuration :
  *   { page: { marque, titre, sousTitre, logo: { src, alt, hauteur }, pied: { texte, liens, mention, accessibilite } },
- *     accueil: { titre, texte },
+ *     accueil: { titre, texte, tuiles },          tuiles : false pour ne pas afficher une tuile par page sous le texte
  *     outils: { carte: "adresse de la page publique de l'outil" },
  *     hotesAutorises: ["autre.site.fr"]   lu seulement dans config.json : sites dont les pages peuvent être intégrées
- *     onglets: [ { titre, outil, lien, table, options, mappings }   outil + document Grist public
- *              | { titre, adresse } ] }                              adresse de page publique copiée depuis l'outil
+ *     onglets: [ { titre, texte, outil, lien, table, options, mappings }   outil + document Grist public (questionnaire : lien du formulaire Grist)
+ *              | { titre, texte, adresse } ] }                              adresse de page publique copiée depuis l'outil
+ * texte : phrase affichée sur la tuile de la page d'accueil. ?demo ouvre l'exemple fictif (exemples/demo.json).
  */
 (function () {
   "use strict";
@@ -26,7 +27,12 @@
     consultation: { libelle: "Consultation", page: "https://lab17bis.github.io/grist-consultation/v1/index.html" },
     reunion: { libelle: "Réunions", page: "https://lab17bis.github.io/grist-reunion/v1/public.html" },
     management: { libelle: "Management visuel", page: "https://lab17bis.github.io/grist-management/v1/index.html" },
-    projets: { libelle: "Suivi de projets", page: "https://lab17bis.github.io/grist-projet/v1/index.html" }
+    projets: { libelle: "Suivi de projets", page: "https://lab17bis.github.io/grist-projet/v1/index.html" },
+    budget: { libelle: "Budget", page: "https://lab17bis.github.io/grist-budget/v1/index.html", table: "Budgets" },
+    // Pages lues avec ?grist=<document>&table=<table> ; le questionnaire lit un formulaire Grist publié, pas un document.
+    catalogue: { libelle: "Catalogue", page: "https://lab17bis.github.io/grist-catalogue/v1/index.html", grist: "table" },
+    graphique: { libelle: "Graphiques", page: "https://lab17bis.github.io/grist-graphique/v1/index.html", grist: "table" },
+    questionnaire: { libelle: "Questionnaire", page: "https://lab17bis.github.io/grist-questionnaire/v1/formulaire.html", grist: "formulaire" }
   };
 
   var GP = window.GristPublic;
@@ -85,7 +91,7 @@
       c.masquees = toutes.length - lignes.length;
       c.depuisDoc = true;
       c.onglets = lignes.map(function (l) {
-        var o = { titre: l.Titre, outil: l.Outil, lien: l.Lien, table: l.Table, adresse: l.Adresse };
+        var o = { titre: l.Titre, texte: l.Description, outil: l.Outil, lien: l.Lien, table: l.Table, adresse: l.Adresse };
         if (l.Options) { try { o.options = JSON.parse(l.Options); } catch (e) { /* réglage ignoré */ } }
         if (l.Mappings) { try { o.mappings = JSON.parse(l.Mappings); } catch (e) { /* réglage ignoré */ } }
         return o;
@@ -117,10 +123,17 @@
       return fetch(u.href).then(json);
     }
     if (P.get("doc")) { return depuisDocument(); }
+    if (P.has("demo")) { return fetch("exemples/demo.json").then(json); }
     return fetch("config.json").then(json).catch(function () { return {}; });
   }
 
   // ---- Construction des pages ----
+
+  // Lien de partage d'un formulaire Grist publié : …/forms/<clé>/<numéro>
+  function lienFormulaire(l) {
+    var u = adresseWeb(l);
+    return !!(u && String(l || "").trim() && /\/forms\/[^/]+\/\d+/.test(u.pathname));
+  }
 
   function adressePage(o, integre) {
     if (o.adresse) {
@@ -131,11 +144,20 @@
       return u.href;
     }
     var outil = OUTILS[o.outil];
-    if (!outil || !GP.analyserLien(o.lien)) { return null; }
+    if (!outil) { return null; }
+    var formulaire = outil.grist === "formulaire";
+    if (formulaire ? !lienFormulaire(o.lien) : !GP.analyserLien(o.lien) || (outil.grist && !o.table)) { return null; }
     var base = adresseWeb((cfg.outils || {})[o.outil] || outil.page);
     if (!base) { return null; }
     if (!hoteAutorise(base)) { return { refus: base.host }; }
-    return GP.lien(base.href, { doc: o.lien, table: o.table, options: o.options, mappings: o.mappings, integre: integre });
+    if (outil.grist) {
+      base.search = "";
+      base.searchParams.set("grist", String(o.lien).trim());
+      if (!formulaire) { base.searchParams.set("table", o.table); }
+      if (integre) { base.searchParams.set("integre", "1"); }
+      return base.href;
+    }
+    return GP.lien(base.href, { doc: o.lien, table: o.table || outil.table, options: o.options, mappings: o.mappings, integre: integre });
   }
 
   function construire() {
@@ -179,6 +201,17 @@
     try { if (P.get("recevoir") !== "1" && window.VisitesLab) { window.VisitesLab.evenement({ action: action, element: element, outil: "grist-portail" }); } } catch (er) { /* le compteur ne doit jamais gêner */ }
   }
 
+  // Page d'accueil : une tuile par page du menu, avec sa phrase de présentation si elle existe.
+  function tuiles() {
+    var l = entrees.filter(function (x) { return !x.accueil; });
+    if (!l.length) { return ""; }
+    return "<ul class=\"fr-grid-row fr-grid-row--gutters po-tuiles\">" + l.map(function (x) {
+      return "<li class=\"fr-col-12 fr-col-sm-6 fr-col-md-4\"><div class=\"fr-tile fr-tile--sm fr-enlarge-link\"><div class=\"fr-tile__body\"><div class=\"fr-tile__content\">" +
+        "<h2 class=\"fr-tile__title\"><a href=\"#/" + x.id + "\">" + esc(x.titre) + "</a></h2>" +
+        (x.brut && x.brut.texte ? "<p class=\"fr-tile__detail\">" + esc(x.brut.texte) + "</p>" : "") + "</div></div></div></li>";
+    }).join("") + "</ul>";
+  }
+
   function afficher() {
     var id = location.hash.replace(/^#\/?/, "");
     var e = entrees.filter(function (x) { return x.id === id; })[0] || entrees[0];
@@ -187,7 +220,7 @@
     document.title = e.titre + (cfg.page && cfg.page.titre ? " - " + cfg.page.titre : "");
     if (e.accueil) {
       var paragraphes = String(e.accueil.texte || "").split(/\n\s*\n/).filter(Boolean).map(function (p) { return "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>"; }).join("");
-      zone.innerHTML = "<div class=\"fr-container po-accueil\"><h1>" + esc(e.accueil.titre || e.titre) + "</h1>" + paragraphes + "</div>";
+      zone.innerHTML = "<div class=\"fr-container po-accueil\"><h1>" + esc(e.accueil.titre || e.titre) + "</h1>" + paragraphes + (e.accueil.tuiles === false ? "" : tuiles()) + "</div>";
       return;
     }
     if (e.refus) {
@@ -200,7 +233,7 @@
     }
     compter("Consultation", e.titre);
     zone.innerHTML = "<div class=\"fr-container\"><div class=\"po-outils\"><a class=\"fr-link fr-icon-external-link-line fr-link--icon-right\" data-compter-lien target=\"_blank\" rel=\"noopener\" href=\"" + esc(e.seul) + "\" title=\"Ouvrir « " + esc(e.titre) + " » seule - nouvelle fenêtre\">Ouvrir cette page seule</a></div></div>" +
-      "<iframe class=\"po-cadre\" title=\"" + esc(e.titre) + "\" src=\"" + esc(e.src) + "\" sandbox=\"allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads\"></iframe>";
+      "<iframe class=\"po-cadre\" title=\"" + esc(e.titre) + "\" src=\"" + esc(e.src) + "\" sandbox=\"allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads allow-forms\"></iframe>";
     var seule = zone.querySelector("[data-compter-lien]");
     if (seule) { seule.addEventListener("click", function () { compter("Lien", e.titre); }); }
     hauteur(zone.querySelector("iframe"));

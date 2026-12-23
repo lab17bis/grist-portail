@@ -4,6 +4,12 @@ Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans ret
 
 ## En essai
 
+- Budget, Catalogue, Graphiques et Questionnaire s'ajoutent à la liste des outils.
+- Page d'accueil : une tuile par page, avec une phrase de présentation facultative (case pour les masquer). La colonne `Description` n'est ajoutée à la table que si une phrase est saisie.
+- Un questionnaire peut être envoyé depuis le portail (formulaires permis dans la page intégrée).
+- Démonstration : `index.html?demo`.
+- Clavier et lecteurs d'écran : à chaque changement d'écran, le titre reçoit le focus ; il est repris dans le titre de l'onglet du navigateur. Seuls les messages courts sont annoncés, pas la page entière.
+- Thème clair, sombre ou automatique : un seul choix dans le pied de page, commun à tous les widgets.
 - Pied de page : liens obligatoires (mentions légales, données personnelles, cookies) et déclaration d'accessibilité à renseigner dans « En-tête et pied » ; la déclaration suit le modèle officiel et s'affiche depuis la mention du pied de page. L'onglet Publication signale ce qui manque pour une page publique.
 - Volets dépliants : présentation de l'accordéon du DSFR.
 - Navigation principale du DSFR, sur une seule ligne, y compris sur téléphone.
