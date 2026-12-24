@@ -2,6 +2,11 @@
 
 Les adresses `/v1/` ne changent pas : chaque version ajoute ou corrige, sans retirer ce qui existe.
 
+## 2026-12-24
+
+- Prêt pour une future version : quand le dépôt en annonce une, les propriétaires du document peuvent changer de version depuis l'éditeur, sans rien recopier. Rien ne s'affiche pour l'instant.
+- Bandeau de chiffres des statistiques harmonisé dans tous les widgets : même présentation, mêmes repères au téléphone et en thème sombre.
+
 ## 2026-12-23
 
 - Pages Consultation, Management visuel et Suivi de projets choisies « par outil » : elles restaient sur « Chargement… », la table attendue est maintenant transmise.
